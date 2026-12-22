@@ -1,0 +1,10 @@
+# Keil 生成的构建产物和本机工程配置
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+*.uvoptx
+*.bak
+*.hex
+*.axf
+keil_build.log
