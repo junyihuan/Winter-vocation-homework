@@ -1,3 +1,5 @@
+#include "stm32f10x.h"
+#include "Pin.h"
 #include "PWM.h"
 
 /* TIM2_CH1/CH2/CH3 -> PA0/PA1/PA2，50 Hz，1 个计数为 1 us。 */
@@ -8,12 +10,12 @@ void PWM_Init(void)
 	TIM_OCInitTypeDef TIM_OCInitStructure;
 
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
+	RCC_APB2PeriphClockCmd(PIN_SERVO_CLOCK, ENABLE);
 
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_2;
+	GPIO_InitStructure.GPIO_Pin = PIN_SERVO_PINS;
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-	GPIO_Init(GPIOA, &GPIO_InitStructure);
+	GPIO_Init(PIN_SERVO_PORT, &GPIO_InitStructure);
 
 	TIM_InternalClockConfig(TIM2);
 	TIM_TimeBaseStructInit(&TIM_TimeBaseInitStructure);

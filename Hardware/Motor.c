@@ -2,80 +2,81 @@
 #include "Delay.h"
 #include "Motor.h"
 
-#define MOTOR_STEP_HALF_PERIOD_US		1000U	//改大可降低步进速度
-#define MOTOR_ROTATE_DIRECTION_REVERSED	0U		//实机转向相反时改为 1
-#define MOTOR_SLIDE_DIRECTION_REVERSED	0U		//实机转向相反时改为 1
-
-/*按指定引脚、方向和数量发送 STEP 脉冲。*/
-static void Motor_RunSteps(uint16_t StepPin, uint16_t DirPin, int32_t Steps, uint8_t Reversed)
-{
-	uint32_t Count;
-	uint8_t Forward;
-	uint8_t DirHigh;
-
-	if (Steps == 0)
-	{
-		return;
-	}
-	if (Steps > 0)
-	{
-		Count = (uint32_t)Steps;
-		Forward = 1U;
-	}
-	else
-	{
-		Count = (uint32_t)(-(Steps + 1)) + 1UL;
-		Forward = 0U;
-	}
-
-	/*共阳接法下，DIR 为高表示正方向。*/
-	DirHigh = Forward ^ Reversed;
-	if (DirHigh != 0U)
-	{
-		GPIO_SetBits(GPIOB, DirPin);
-	}
-	else
-	{
-		GPIO_ResetBits(GPIOB, DirPin);
-	}
-
-	/*UMIP42 要求方向提前至少 50 us，这里留 100 us。*/
-	Delay_us(100U);
-
-	while (Count > 0UL)
-	{
-		GPIO_SetBits(GPIOB, StepPin);
-		Delay_us(MOTOR_STEP_HALF_PERIOD_US);
-		GPIO_ResetBits(GPIOB, StepPin);
-		Delay_us(MOTOR_STEP_HALF_PERIOD_US);
-		Count--;
-	}
-}
-
-/*STM32 输出经 NPN 接 UMIP42；EN 悬空，不使用软件使能。*/
-void Motor_Init(void)
+/**
+  * 函    数：初始化一路步进电机
+  * 参    数：motor：电机配置
+  * 返 回 值：无
+  * 注意事项：EN+、EN− 保持悬空
+  */
+void Motor_Init(MotorConfig *motor)
 {
 	GPIO_InitTypeDef GPIO_InitStructure;
 
-	/*开启时钟*/
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
+	/*开启端口时钟*/
+	RCC_APB2PeriphClockCmd(motor->clock, ENABLE);
 
-	/*GPIO初始化*/
+	/*STEP、DIR 推挽输出*/
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_12 | GPIO_Pin_13 | GPIO_Pin_14 | GPIO_Pin_15;	//PB12/PB13 旋转 STEP/DIR，PB14/PB15 滑轨 STEP/DIR，推挽输出
+	GPIO_InitStructure.GPIO_Pin = motor->stepPin | motor->dirPin;
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-	GPIO_Init(GPIOB, &GPIO_InitStructure);
-	GPIO_ResetBits(GPIOB, GPIO_Pin_12 | GPIO_Pin_13 | GPIO_Pin_14 | GPIO_Pin_15);
+	GPIO_Init(motor->port, &GPIO_InitStructure);
+
+	/*空闲时保持低电平*/
+	GPIO_ResetBits(motor->port, motor->stepPin | motor->dirPin);
 }
 
-/*旋转轴：正数正转，负数反转。*/
-void Motor_Rotate(int32_t Steps)
+/**
+  * 函    数：按角度控制一路步进电机
+  * 参    数：motor：电机配置；angle：角度，正数正转、负数反转
+  * 返 回 值：无
+  * 注意事项：按四舍五入把角度换算成脉冲数
+  */
+void Motor_Move(MotorConfig *motor, int32_t angle)
 {
-	Motor_RunSteps(GPIO_Pin_12, GPIO_Pin_13, Steps, MOTOR_ROTATE_DIRECTION_REVERSED);
-}
+	uint32_t magnitude;
+	uint32_t count;
+	uint8_t forward;
 
-/*滑轨轴：正数正转，负数反转。*/
-void Motor_Slide(int32_t Steps)
-{
-	Motor_RunSteps(GPIO_Pin_14, GPIO_Pin_15, Steps, MOTOR_SLIDE_DIRECTION_REVERSED);
+	if (angle == 0)
+	{
+		return;
+	}
+
+	/*取角度绝对值，最小的负数也不会溢出*/
+	if (angle > 0)
+	{
+		magnitude = (uint32_t)angle;
+		forward = 1U;
+	}
+	else
+	{
+		magnitude = (uint32_t)(-(angle + 1)) + 1UL;
+		forward = 0U;
+	}
+	count = (magnitude * motor->pulsesPerTurn + 180UL) / 360UL;
+	if (count == 0UL)
+	{
+		return;
+	}
+
+	/*先给方向，等待 100 us 后再发脉冲*/
+	if ((forward ^ motor->reversed) != 0U)
+	{
+		GPIO_SetBits(motor->port, motor->dirPin);
+	}
+	else
+	{
+		GPIO_ResetBits(motor->port, motor->dirPin);
+	}
+	Delay_us(100U);
+
+	/*STEP 拉高再拉低，输出一个脉冲*/
+	while (count > 0UL)
+	{
+		GPIO_SetBits(motor->port, motor->stepPin);
+		Delay_us(motor->stepHalfPeriodUs);
+		GPIO_ResetBits(motor->port, motor->stepPin);
+		Delay_us(motor->stepHalfPeriodUs);
+		count--;
+	}
 }

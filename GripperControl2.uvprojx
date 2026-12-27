@@ -526,19 +526,9 @@
               <FilePath>.\Hardware\Motor.h</FilePath>
             </File>
             <File>
-              <FileName>Mission.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Hardware\Mission.c</FilePath>
-            </File>
-            <File>
-              <FileName>Mission.h</FileName>
+              <FileName>Pin.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\Hardware\Mission.h</FilePath>
-            </File>
-            <File>
-              <FileName>MissionConfig.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Hardware\MissionConfig.h</FilePath>
+              <FilePath>.\Hardware\Pin.h</FilePath>
             </File>
           </Files>
         </Group>

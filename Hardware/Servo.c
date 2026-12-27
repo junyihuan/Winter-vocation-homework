@@ -1,45 +1,35 @@
+#include "stm32f10x.h"
 #include "Servo.h"
+#include "PWM.h"
 
-static const uint8_t g_ServoChannel[SERVO_COUNT] =
-{
-	SERVO_SCISSOR_1_PWM_CHANNEL,
-	SERVO_SCISSOR_2_PWM_CHANNEL,
-	SERVO_GRIPPER_PWM_CHANNEL
-};
-
-static const uint8_t g_ServoReversed[SERVO_COUNT] =
-{
-	SERVO_SCISSOR_1_REVERSED,
-	SERVO_SCISSOR_2_REVERSED,
-	SERVO_GRIPPER_REVERSED
-};
-
+/*初始化三路舵机共用的 PWM*/
 void Servo_Init(void)
 {
 	PWM_Init();
 }
 
-void Servo_SetAngle(uint8_t ServoId, uint16_t Angle)
+/**
+  * 函    数：设置舵机角度
+  * 参    数：servo：舵机配置；angle：0~180 度
+  * 返 回 值：无
+  * 注意事项：超出一端范围的角度会被限制到对应的端点
+  */
+void Servo_SetAngle(ServoConfig *servo, uint16_t angle)
 {
-	uint16_t PulseSpan;
-	uint32_t Offset;
-	uint16_t PulseUs;
+	uint16_t pulseUs;
 
-	if (ServoId >= SERVO_COUNT)
+	if (servo->channel < 1U || servo->channel > 3U)
 	{
 		return;
 	}
-	if (Angle > SERVO_ANGLE_MAX_DEG)
+	if (angle > 180U)
 	{
-		Angle = SERVO_ANGLE_MAX_DEG;
+		angle = 180U;
 	}
-
-	PulseSpan = (uint16_t)(SERVO_PULSE_MAX_US - SERVO_PULSE_MIN_US);
-	Offset = ((uint32_t)Angle * PulseSpan + SERVO_ANGLE_MAX_DEG / 2U) / SERVO_ANGLE_MAX_DEG;
-	if (g_ServoReversed[ServoId] != 0U)
+	pulseUs = (uint16_t)(500U + (uint32_t)angle * 2000U / 180U);
+	if (servo->reversed != 0U)
 	{
-		Offset = PulseSpan - Offset;
+		pulseUs = 3000U - pulseUs;
 	}
-	PulseUs = (uint16_t)(SERVO_PULSE_MIN_US + Offset);
-	PWM_SetPulseUs(g_ServoChannel[ServoId], PulseUs);
+	PWM_SetPulseUs(servo->channel, pulseUs);
 }
