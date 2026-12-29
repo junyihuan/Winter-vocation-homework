@@ -4,8 +4,13 @@
 #include "Motor.h"
 #include "Pin.h"
 
+/*通过细分表改变一个脉冲转动度数
+位移用脉冲个数表示
+方向由DIR为高还是为低决定
+速度由脉冲频率决定，通过改变一个脉冲的周期改变频率*/
+
 /*旋转电机：PB12 为 STEP，PB13 为 DIR*/
-static MotorConfig rotateMotor =
+MotorConfig rotateMotor =
 {
 	.port = PIN_MOTOR_PORT,
 	.clock = PIN_MOTOR_CLOCK,
@@ -17,7 +22,7 @@ static MotorConfig rotateMotor =
 };
 
 /*滑轨电机：PB14 为 STEP，PB15 为 DIR*/
-static MotorConfig slideMotor =
+MotorConfig slideMotor =
 {
 	.port = PIN_MOTOR_PORT,
 	.clock = PIN_MOTOR_CLOCK,
@@ -29,33 +34,33 @@ static MotorConfig slideMotor =
 };
 
 /*剪叉舵机 1：PA0 / TIM2_CH1*/
-static ServoConfig scissorServo1 =
+ServoConfig scissorServo1 =
 {
 	.channel = 1U,
 	.reversed = 0U
 };
 
 /*剪叉舵机 2：PA1 / TIM2_CH2*/
-static ServoConfig scissorServo2 =
+ServoConfig scissorServo2 =
 {
 	.channel = 2U,
 	.reversed = 0U
 };
 
 /*夹爪舵机：PA2 / TIM2_CH3*/
-static ServoConfig gripperServo =
+ServoConfig gripperServo =
 {
 	.channel = 3U,
 	.reversed = 0U
 };
 
-/*角度参数，按实际机构修改*/
-static int32_t rotateAngle = 200;
-static int32_t slideAngle = 200;
-static uint16_t scissorUpAngle = 90;
-static uint16_t scissorDownAngle = 50;
-static uint16_t gripperOpenAngle = 40;
-static uint16_t gripperCloseAngle = 100;
+
+int32_t rotateAngle = 200;
+int32_t slideAngle = 200;
+uint16_t scissorUpAngle = 90;
+uint16_t scissorDownAngle = 50;
+uint16_t gripperOpenAngle = 40;
+uint16_t gripperCloseAngle = 100;
 
 int main(void)
 {

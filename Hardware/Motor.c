@@ -10,18 +10,16 @@
   */
 void Motor_Init(MotorConfig *motor)
 {
-	GPIO_InitTypeDef GPIO_InitStructure;
-
-	/*开启端口时钟*/
+	
 	RCC_APB2PeriphClockCmd(motor->clock, ENABLE);
 
 	/*STEP、DIR 推挽输出*/
+	GPIO_InitTypeDef GPIO_InitStructure;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
 	GPIO_InitStructure.GPIO_Pin = motor->stepPin | motor->dirPin;
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
 	GPIO_Init(motor->port, &GPIO_InitStructure);
 
-	/*空闲时保持低电平*/
 	GPIO_ResetBits(motor->port, motor->stepPin | motor->dirPin);
 }
 
@@ -59,7 +57,7 @@ void Motor_Move(MotorConfig *motor, int32_t angle)
 		return;
 	}
 
-	/*先给方向，等待 100 us 后再发脉冲*/
+	
 	if ((forward ^ motor->reversed) != 0U)
 	{
 		GPIO_SetBits(motor->port, motor->dirPin);
@@ -70,7 +68,7 @@ void Motor_Move(MotorConfig *motor, int32_t angle)
 	}
 	Delay_us(100U);
 
-	/*STEP 拉高再拉低，输出一个脉冲*/
+	
 	while (count > 0UL)
 	{
 		GPIO_SetBits(motor->port, motor->stepPin);

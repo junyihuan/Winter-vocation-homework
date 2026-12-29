@@ -1,7 +1,7 @@
 #ifndef __SERVO_H
 #define __SERVO_H
 
-#include "stm32f10x.h"
+
 
 /*舵机的 PWM 通道和方向放在一起*/
 typedef struct

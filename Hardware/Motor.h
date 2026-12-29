@@ -1,7 +1,7 @@
 #ifndef __MOTOR_H
 #define __MOTOR_H
 
-#include "stm32f10x.h"
+
 
 /*把一路步进电机的端口、引脚和运行参数放在一起*/
 typedef struct
