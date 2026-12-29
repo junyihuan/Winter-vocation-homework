@@ -33,24 +33,24 @@ MotorConfig slideMotor =
 	.reversed = 0
 };
 
-/*剪叉舵机 1：PA0 / TIM2_CH1*/
+/*剪叉舵机 1：PCA9685 的 CH0*/
 ServoConfig scissorServo1 =
+{
+	.channel = 0U,
+	.reversed = 0U
+};
+
+/*剪叉舵机 2：PCA9685 的 CH1*/
+ServoConfig scissorServo2 =
 {
 	.channel = 1U,
 	.reversed = 0U
 };
 
-/*剪叉舵机 2：PA1 / TIM2_CH2*/
-ServoConfig scissorServo2 =
-{
-	.channel = 2U,
-	.reversed = 0U
-};
-
-/*夹爪舵机：PA2 / TIM2_CH3*/
+/*夹爪舵机：PCA9685 的 CH2*/
 ServoConfig gripperServo =
 {
-	.channel = 3U,
+	.channel = 2U,
 	.reversed = 0U
 };
 

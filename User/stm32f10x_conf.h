@@ -1,10 +1,11 @@
 #ifndef __STM32F10x_CONF_H
 #define __STM32F10x_CONF_H
 
-/*本工程只使用GPIO、RCC和TIM三个外设，保留工程模板中的断言开关*/
+/*本工程使用GPIO、RCC、TIM和I2C外设，保留工程模板中的断言开关*/
 #include "stm32f10x_gpio.h"
 #include "stm32f10x_rcc.h"
 #include "stm32f10x_tim.h"
+#include "stm32f10x_i2c.h"
 #include "misc.h"
 
 /* #define USE_FULL_ASSERT    1 */

@@ -446,6 +446,16 @@
               <FilePath>.\Library\stm32f10x_tim.h</FilePath>
             </File>
             <File>
+              <FileName>stm32f10x_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Library\stm32f10x_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f10x_i2c.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Library\stm32f10x_i2c.h</FilePath>
+            </File>
+            <File>
               <FileName>misc.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Library\misc.h</FilePath>
@@ -490,21 +500,26 @@
               <FileType>5</FileType>
               <FilePath>.\System\Delay.h</FilePath>
             </File>
+            <File>
+              <FileName>PCA9685.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\System\PCA9685.c</FilePath>
+            </File>
+            <File>
+              <FileName>PCA9685.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\System\PCA9685.h</FilePath>
+            </File>
+            <File>
+              <FileName>PCA9685_Reg.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\System\PCA9685_Reg.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
           <GroupName>Hardware</GroupName>
           <Files>
-            <File>
-              <FileName>PWM.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Hardware\PWM.c</FilePath>
-            </File>
-            <File>
-              <FileName>PWM.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Hardware\PWM.h</FilePath>
-            </File>
             <File>
               <FileName>Servo.c</FileName>
               <FileType>1</FileType>
