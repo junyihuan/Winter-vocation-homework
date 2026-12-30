@@ -1,5 +1,5 @@
-#ifndef __PCA9685_H /* 防止 PCA9685 驱动头文件被重复包含 */
-#define __PCA9685_H /* 标记 PCA9685 驱动头文件已经包含 */
+#ifndef __PCA9685_H 
+#define __PCA9685_H 
 /**
   * 函    数：初始化 PCA9685 的 I2C 引脚并配置成 50 Hz 的 16 路 PWM 输出
   * 参    数：无

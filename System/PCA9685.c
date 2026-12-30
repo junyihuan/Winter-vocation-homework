@@ -1,15 +1,13 @@
-#include "stm32f10x.h" /* 使用 STM32F10x 标准外设库的类型和函数声明 */
-#include "Pin.h" /* 使用工程统一的接线和端口定义 */
+#include "stm32f10x.h" 
+#include "Pin.h" 
 #include "PCA9685_Reg.h" /* 使用 PCA9685 寄存器地址和参数定义 */
-#include "PCA9685.h" /* 声明本文件实现的公开函数 */
+#include "PCA9685.h" 
 #define PCA9685_I2C_TIMEOUT 100000UL /* I2C 等待事件的最大轮询次数，防止总线异常时死等 */
 #define PCA9685_WRITE_RETRY 3U /* I2C 发送失败后的最多尝试次数，含第一次 */
 #define PCA9685_OSC_WAIT 12000UL /* 退出睡眠后的振荡器等待循环次数，约 1 毫秒量级 */
 #define PCA9685_BIT_DELAY 100U /* 软件总线恢复时每个半周期的延时循环次数 */
 /**
   * 函    数：配置 PCA9685 使用的 I2C2 引脚
-  * 参    数：无
-  * 返 回 值：无
   * 注意事项：PB10 是 SCL、PB11 是 SDA；开漏引脚需要总线上有上拉电阻
   */
 static void PCA9685_I2cGpioInit(void) /* 函数定义 */
@@ -56,8 +54,6 @@ static void PCA9685_BitDelay(void) /* 函数定义 */
 } /* 语句块结束 */
 /**
   * 函    数：软件复位 I2C2 并释放被从机卡住的 SDA 总线
-  * 参    数：无
-  * 返 回 值：无
   * 注意事项：主机向 SCL 发送 9 个时钟，再发出 STOP，最后重新配置为 I2C 引脚
   */
 static void PCA9685_I2cBusRecover(void) /* 函数定义 */
